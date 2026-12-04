@@ -991,40 +991,57 @@ function setupReportHandlers() {
   const photoZone = document.getElementById('photoUploadZone');
   const photoInput = document.getElementById('photoInput');
   const photoPrompt = document.getElementById('photoUploadPrompt');
+  const photoPreview = document.getElementById('photoPreview');
+  const photoPreviewImg = document.getElementById('photoPreviewImg');
+  const photoRemoveBtn = document.getElementById('photoRemoveBtn');
 
+  // 點擊提示區觸發上載（停止冒泡避免重複）
   photoPrompt.addEventListener('click', (e) => {
     e.preventDefault();
-    photoInput.click();
-  });
-  photoZone.addEventListener('click', (e) => {
-    if (e.target === photoInput || e.target.closest('.photo-remove-btn')) return;
+    e.stopPropagation();
     photoInput.click();
   });
 
+  // 點擊 zone 但唔係按鈕/預覽圖時觸發
+  photoZone.addEventListener('click', (e) => {
+    if (e.target === photoInput) return;
+    if (e.target.closest('.photo-remove-btn')) return;
+    if (e.target.closest('.photo-upload-prompt')) return; // 已由 prompt handler 處理
+    photoInput.click();
+  });
+
+  // 相片變更 → 顯示預覽
   photoInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
       reportState.photoData = ev.target.result;
-      document.getElementById('photoPreviewImg').src = ev.target.result;
-      document.getElementById('photoPreview').classList.remove('hidden');
-      document.getElementById('photoUploadPrompt').classList.add('hidden');
+      photoPreviewImg.src = ev.target.result;
+      photoPreview.classList.remove('hidden');
+      photoPrompt.classList.add('hidden');
       photoZone.classList.add('has-photo');
       // 觸發 AI 分析
-      analyzePhoto(ev.target.result);
+      if (typeof analyzePhoto === 'function') analyzePhoto(ev.target.result);
+    };
+    reader.onerror = () => {
+      console.warn('[Photo] FileReader error');
     };
     reader.readAsDataURL(file);
   });
 
-  document.getElementById('photoRemoveBtn').addEventListener('click', (e) => {
+  // 移除相片
+  photoRemoveBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     reportState.photoData = null;
-    document.getElementById('photoPreview').classList.add('hidden');
-    document.getElementById('photoUploadPrompt').classList.remove('hidden');
+    photoPreviewImg.src = '';
+    photoPreview.classList.add('hidden');
+    photoPrompt.classList.remove('hidden');
     photoZone.classList.remove('has-photo');
     photoInput.value = '';
   });
+
+
 
   // Submit report
   document.getElementById('reportSubmitBtn').addEventListener('click', submitReport);
