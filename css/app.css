@@ -437,7 +437,7 @@ ul { list-style: none; }
   position: absolute;
   right: calc(var(--sar) + var(--sp-4));
   bottom: calc(var(--sab) + var(--sp-4));
-  z-index: calc(var(--z-panel) + 10);
+  z-index: 9000;
   width: 56px; height: 56px;
   border-radius: 50%;
   background: var(--accent);
@@ -448,6 +448,26 @@ ul { list-style: none; }
 }
 .fab:active { transform: scale(0.92); }
 .fab svg { width: 26px; height: 26px; }
+
+/* ====== Chat FAB (draggable) ====== */
+.fab-chat {
+  position: absolute;
+  right: calc(var(--sar) + var(--sp-4));
+  bottom: calc(var(--sab) + 80px);
+  z-index: 9000;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: #7C3AED;
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-lg);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.fab-chat:active { cursor: grabbing; transform: scale(0.92); }
+.fab-chat svg { width: 26px; height: 26px; pointer-events: none; }
 
 /* ====== Online/Offline badge ====== */
 .net-badge {
@@ -1132,11 +1152,6 @@ ul { list-style: none; }
 }
 
 /* ====== Chat / Notice Bar (ICQ-style) ====== */
-.fab-chat {
-  bottom: calc(var(--sab) + 80px);
-  background: #7C3AED;
-}
-.fab-chat:active { transform: scale(0.92); }
 
 .chat-panel {
   position: absolute;
@@ -1342,17 +1357,17 @@ ul { list-style: none; }
   .chat-messages {
     max-height: 35vh;
   }
-  .fab-chat {
-    bottom: calc(var(--sab) + 72px);
-    right: calc(var(--sar) + var(--sp-3));
-    width: 50px; height: 50px;
-    z-index: 800;
-  }
   .fab {
-    width: 50px; height: 50px;
-    bottom: calc(var(--sab) + var(--sp-3));
+    width: 52px; height: 52px;
     right: calc(var(--sar) + var(--sp-3));
-    z-index: 800;
+    bottom: calc(var(--sab) + var(--sp-3));
+    z-index: 9000;
+  }
+  .fab-chat {
+    width: 52px; height: 52px;
+    right: calc(var(--sar) + var(--sp-3));
+    bottom: calc(var(--sab) + 72px);
+    z-index: 9000;
   }
   .battery-dock {
     left: calc(var(--sal) + var(--sp-2));

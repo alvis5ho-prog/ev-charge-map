@@ -220,15 +220,64 @@ function initChatSystem() {
     localStorage.setItem('ev-user-name', '用戶' + Math.floor(Math.random() * 999));
   }
 
-  // Chat FAB 開關
+  // Chat FAB 開關 + 可拖動
   const fabChat = document.getElementById('fabChat');
   const chatPanel = document.getElementById('chatPanel');
   const chatClose = document.getElementById('chatClose');
   const chatInput = document.getElementById('chatInput');
   const chatSend = document.getElementById('chatSend');
 
+  // 拖動功能
   if (fabChat) {
-    fabChat.addEventListener('click', () => {
+    let isDragging = false;
+    let dragStartX, dragStartY, fabStartX, fabStartY;
+    let hasMoved = false;
+
+    function onDragStart(e) {
+      isDragging = true;
+      hasMoved = false;
+      const touch = e.touches ? e.touches[0] : e;
+      dragStartX = touch.clientX;
+      dragStartY = touch.clientY;
+      const rect = fabChat.getBoundingClientRect();
+      fabStartX = rect.left;
+      fabStartY = rect.top;
+      fabChat.style.transition = 'none';
+    }
+
+    function onDragMove(e) {
+      if (!isDragging) return;
+      e.preventDefault();
+      const touch = e.touches ? e.touches[0] : e;
+      const dx = touch.clientX - dragStartX;
+      const dy = touch.clientY - dragStartY;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasMoved = true;
+      fabChat.style.position = 'fixed';
+      fabChat.style.left = (fabStartX + dx) + 'px';
+      fabChat.style.top = (fabStartY + dy) + 'px';
+      fabChat.style.right = 'auto';
+      fabChat.style.bottom = 'auto';
+    }
+
+    function onDragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      fabChat.style.transition = '';
+    }
+
+    // Mouse events
+    fabChat.addEventListener('mousedown', onDragStart);
+    document.addEventListener('mousemove', onDragMove);
+    document.addEventListener('mouseup', onDragEnd);
+
+    // Touch events
+    fabChat.addEventListener('touchstart', onDragStart, { passive: true });
+    document.addEventListener('touchmove', onDragMove, { passive: false });
+    document.addEventListener('touchend', onDragEnd);
+
+    // Click to open chat (only if not dragged)
+    fabChat.addEventListener('click', (e) => {
+      if (hasMoved) return;
       chatPanel.classList.toggle('open');
       if (chatPanel.classList.contains('open')) {
         renderChatPanel();
